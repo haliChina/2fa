@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" overflow="hidden" role="img" aria-labelledby="logicTitle logicDesc">
+  <title id="logicTitle">2FA Authenticator security and storage flow</title>
+  <desc id="logicDesc">The Base32 secret stays in the browser, Web Crypto calculates TOTP locally, and account data is written to localStorage and a same-origin cookie backup.</desc>
+  <rect width="1200" height="520" rx="24" fill="#F4F7FB"/>
+  <path d="M0 118H1200M0 411H1200" stroke="#D8E0EA"/>
+
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="58" y="54" fill="#2563EB" font-family="monospace" font-size="17" letter-spacing="1.5">SECURITY MODEL / LOCAL DATA FLOW</text>
+    <text x="58" y="99" fill="#111827" font-size="38" font-weight="800">The secret never needs an app server</text>
+
+    <g transform="translate(58 157)">
+      <rect width="246" height="200" rx="16" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="22" y="34" fill="#2563EB" font-family="monospace" font-size="15">1 / CREDENTIAL</text>
+      <text x="22" y="75" fill="#111827" font-size="24" font-weight="700">BASE32 SECRET</text>
+      <text x="22" y="108" fill="#64748B" font-size="17">manual input</text>
+      <text x="22" y="136" fill="#64748B" font-size="17">or otpauth QR</text>
+      <rect x="22" y="158" width="150" height="22" rx="11" fill="#EFF6FF"/>
+      <text x="97" y="174" text-anchor="middle" fill="#2563EB" font-family="monospace" font-size="12">LONG-TERM SECRET</text>
+    </g>
+
+    <path d="M315 256H365M355 247L365 256L355 265" fill="none" stroke="#64748B" stroke-width="2.5"/>
+
+    <g transform="translate(376 157)">
+      <rect width="246" height="200" rx="16" fill="#111827"/>
+      <text x="22" y="34" fill="#93C5FD" font-family="monospace" font-size="15">2 / COMPUTE</text>
+      <text x="22" y="75" fill="#FFFFFF" font-size="24" font-weight="700">WEB CRYPTO</text>
+      <text x="22" y="108" fill="#CBD5E1" font-size="17">HMAC-SHA1</text>
+      <text x="22" y="136" fill="#CBD5E1" font-size="17">30-second counter</text>
+      <text x="22" y="174" fill="#86EFAC" font-family="monospace" font-size="14">RUNS IN BROWSER</text>
+    </g>
+
+    <path d="M633 256H683M673 247L683 256L673 265" fill="none" stroke="#64748B" stroke-width="2.5"/>
+
+    <g transform="translate(694 157)">
+      <rect width="190" height="200" rx="16" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="22" y="34" fill="#2563EB" font-family="monospace" font-size="15">3 / OUTPUT</text>
+      <text x="22" y="78" fill="#111827" font-family="monospace" font-size="35" font-weight="700">482 193</text>
+      <text x="22" y="115" fill="#64748B" font-size="17">6 digits</text>
+      <text x="22" y="143" fill="#64748B" font-size="17">rotates locally</text>
+      <rect x="22" y="162" width="112" height="22" rx="11" fill="#ECFDF5"/>
+      <text x="78" y="178" text-anchor="middle" fill="#15803D" font-family="monospace" font-size="12">TEMPORARY</text>
+    </g>
+
+    <g transform="translate(926 157)">
+      <rect width="216" height="200" rx="16" fill="#FFF7ED" stroke="#FDBA74"/>
+      <text x="22" y="34" fill="#C2410C" font-family="monospace" font-size="15">LOCAL STORAGE</text>
+      <text x="22" y="73" fill="#431407" font-size="21" font-weight="700">localStorage</text>
+      <text x="22" y="102" fill="#431407" font-size="21" font-weight="700">+ cookie backup</text>
+      <text x="22" y="138" fill="#9A3412" font-size="15">not encrypted</text>
+      <text x="22" y="163" fill="#9A3412" font-size="15">readable by same-origin JS</text>
+    </g>
+
+    <g transform="translate(58 451)" font-family="monospace" font-size="15">
+      <circle cx="7" cy="-5" r="6" fill="#EA580C"/>
+      <text x="25" fill="#475569">Protect the browser profile. Keep independent recovery codes. Clearing site data removes accounts.</text>
+    </g>
+  </g>
+</svg>
