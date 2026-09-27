@@ -6,7 +6,7 @@
 //   - Never cache cross-origin requests
 //   - Bypass non-GET requests
 
-const VERSION = 'v1.0.1-2fa-static';
+const VERSION = 'v1.0.2-2fa-static';
 const PRECACHE = `2fa-precache-${VERSION}`;
 const RUNTIME  = `2fa-runtime-${VERSION}`;
 

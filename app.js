@@ -186,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let accounts      = [];
   let currentSecret = null;
+  let currentId     = null;
   let currentLabel  = '';
   let currentIssuer = '';
   let lastCode      = '';
@@ -203,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (themeIcon) {
       themeIcon.innerHTML = theme === 'dark'
         ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>'
-        : '<path d="M12 3a6 6 0 100 12 9 9 0 010-12z" stroke-linejoin="round"/>';
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/>';
     }
     try { localStorage.setItem('2fa_theme', theme); } catch {}
   }
@@ -263,15 +264,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function deleteAccount(id) {
     accounts = accounts.filter(a => a.id !== id);
     saveAccountsToStorage();
-    renderAccounts();
-    if (currentSecret && !accounts.find(a => a.secret === currentSecret)) {
-      currentSecret = null;
+    if (currentId === id) {
+      currentId = currentSecret = null;
+      currentLabel = currentIssuer = '';
       codeArea.classList.add('hidden');
     }
+    renderAccounts();
     showToast('账户已删除');
   }
 
   function selectAccount(account) {
+    currentId     = account.id;
     currentSecret = account.secret;
     currentIssuer = account.issuer || '';
     currentLabel  = account.issuer ? `${account.issuer} · ${account.name}` : account.name;
@@ -292,7 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     accountsLabel.style.display = '';
     accountsList.innerHTML = accounts.map(acc => `
-      <div class="account-item ${currentSecret === acc.secret ? 'active' : ''}" data-id="${acc.id}" role="button" tabindex="0" aria-label="选择账户 ${escapeHtml(acc.name)}">
+      <div class="account-item ${currentId === acc.id ? 'active' : ''}" data-id="${acc.id}" role="button" tabindex="0" aria-label="选择账户 ${escapeHtml(acc.name)}">
         ${buildAvatarHtml(acc.name, acc.issuer, 32)}
         <div class="account-info">
           <div class="account-name">${escapeHtml(acc.name)}</div>
@@ -408,7 +411,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   clearBtn.addEventListener('click', () => {
     secretInput.value = accountNameInput.value = '';
-    currentSecret = currentLabel = currentIssuer = '';
+    currentId = currentSecret = null;
+    currentLabel = currentIssuer = '';
     codeArea.classList.add('hidden');
     renderAccounts();
     secretInput.focus();
@@ -470,12 +474,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isValidBase32(secret)) return showToast('密钥格式无效', 'error');
       secretInput.value      = secret.toUpperCase().replace(/\s/g, '');
       accountNameInput.value = name || issuer || '';
+      currentId     = null;
       currentSecret = secretInput.value;
       currentIssuer = issuer;
       currentLabel  = accountNameInput.value || '临时使用';
       currentAccountName.textContent = currentLabel;
       setCodeAvatar(currentLabel, issuer);
       codeArea.classList.remove('hidden');
+      renderAccounts();
       showToast('二维码识别成功', 'success');
       update();
     } catch { showToast('解析二维码失败', 'error'); }
@@ -485,12 +491,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const secret = secretInput.value.trim();
     clearBtn.classList.toggle('visible', !!secret);
     if (secret && isValidBase32(secret)) {
+      currentId     = null;
       currentSecret = secret;
       currentIssuer = '';
       currentLabel  = accountNameInput.value.trim() || '临时使用';
       currentAccountName.textContent = currentLabel;
       setCodeAvatar(currentLabel, '');
       codeArea.classList.remove('hidden');
+      renderAccounts();
     }
     update();
   });
